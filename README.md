@@ -1,6 +1,6 @@
 # json-subset
 
-A command-line tool for checking if one JSON is a subset of another. Arrays are compared as sets, ignoring element order.
+A command-line tool for checking if one JSON is a subset of another. Arrays are compared as multisets: element order is ignored, but duplicates count.
 
 ## Why json-subset?
 
@@ -131,9 +131,9 @@ An object A is a subset of object B if:
 # Result: OK (subset)
 ```
 
-### Array Comparison (Set Mode)
+### Array Comparison (Multiset Mode)
 
-Arrays are compared as sets. Element order is ignored.
+Arrays are compared as multisets. Element order is ignored, but each element in the first array needs its own matching element in the second array.
 
 ```bash
 # subset.json
@@ -144,6 +144,30 @@ Arrays are compared as sets. Element order is ignored.
 
 # Result: OK (subset, order ignored)
 ```
+
+```bash
+# subset.json
+[1, 1]
+
+# superset.json
+[1]
+
+# Result: FAIL (the second 1 has no matching element)
+```
+
+An element that is an object matches an element of the second array that contains it, and the elements are paired so that as many of them match as possible:
+
+```bash
+# subset.json
+[{"id": 1}, {"id": 1, "name": "alice"}]
+
+# superset.json
+[{"id": 1, "name": "alice"}, {"id": 1}]
+
+# Result: OK (subset)
+```
+
+An element without a matching element is marked as a whole in the difference output, since it is not known which element of the second array it was meant to match.
 
 ### Nested Structures
 

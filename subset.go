@@ -56,17 +56,47 @@ func objectMismatches(sub, sup map[string]any, path string) []string {
 // of sup: which element they were meant to match is unknown.
 func arrayMismatches(sub, sup []any, path string) []string {
 	var paths []string
-	for i, elem := range sub {
-		if !containedInAny(elem, sup) {
-			paths = append(paths, path+arrayKey(i))
-		}
+	for _, i := range unmatched(sub, sup) {
+		paths = append(paths, path+arrayKey(i))
 	}
 	return paths
 }
 
-func containedInAny(elem any, sup []any) bool {
-	for _, s := range sup {
-		if contains(elem, s) {
+// Maximum matching, not first fit: objects match partially, so {"a":1}
+// taken by {"a":1,"b":2} first would leave {"a":1,"b":2} with nothing,
+// although swapping the two pairs matches both.
+func unmatched(sub, sup []any) []int {
+	fits := make([][]bool, len(sub))
+	for i := range sub {
+		fits[i] = make([]bool, len(sup))
+		for j := range sup {
+			fits[i][j] = contains(sub[i], sup[j])
+		}
+	}
+
+	partner := make([]int, len(sup))
+	for j := range partner {
+		partner[j] = -1
+	}
+
+	var missing []int
+	for i := range sub {
+		seen := make([]bool, len(sup))
+		if !augment(i, fits, partner, seen) {
+			missing = append(missing, i)
+		}
+	}
+	return missing
+}
+
+func augment(i int, fits [][]bool, partner []int, seen []bool) bool {
+	for j, ok := range fits[i] {
+		if !ok || seen[j] {
+			continue
+		}
+		seen[j] = true
+		if partner[j] == -1 || augment(partner[j], fits, partner, seen) {
+			partner[j] = i
 			return true
 		}
 	}

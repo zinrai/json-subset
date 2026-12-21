@@ -17,6 +17,8 @@ func TestContains(t *testing.T) {
 		{"string is compared by equality, not substring", `{"name":"ali"}`, `{"name":"alice"}`, false},
 		{"array order is ignored", `[2,1]`, `[1,2,3]`, true},
 		{"array element not present is not contained", `[1,4]`, `[1,2,3]`, false},
+		{"duplicate elements need as many matching elements", `[1,1]`, `[1]`, false},
+		{"partially matching elements are paired regardless of order", `[{"a":1},{"a":1,"b":2}]`, `[{"a":1,"b":2},{"a":1}]`, true},
 		{"nested object is compared recursively", `{"user":{"name":"alice"}}`, `{"user":{"name":"alice","age":30}}`, true},
 	}
 

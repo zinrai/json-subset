@@ -17,7 +17,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) != 2 {
 		fmt.Fprintf(stderr, "Usage: json-subset <subset.json> <superset.json>\n")
 		fmt.Fprintf(stderr, "\nCheck if the first JSON is a subset of the second JSON.\n")
-		fmt.Fprintf(stderr, "Arrays are compared as sets (order is ignored).\n")
+		fmt.Fprintf(stderr, "Arrays are compared as multisets (order is ignored, duplicates count).\n")
 		return exitError
 	}
 

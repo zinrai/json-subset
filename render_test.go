@@ -22,6 +22,18 @@ func TestDiffOutput(t *testing.T) {
 `,
 		},
 		{
+			name: "duplicate element left without a match is marked",
+			sub:  `{"tags":["a","a"]}`,
+			sup:  `{"tags":["a"]}`,
+			want: ` {
+   "tags": [
+     "a",
+-    "a"
+   ]
+ }
+`,
+		},
+		{
 			name: "unmatched object element is marked whole",
 			sub:  `[{"id":1},{"id":2}]`,
 			sup:  `[{"id":1}]`,
