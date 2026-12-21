@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 )
@@ -59,11 +60,8 @@ func formatScalar(value any) string {
 	switch v := value.(type) {
 	case string:
 		return fmt.Sprintf("%q", v)
-	case float64:
-		if v == float64(int64(v)) {
-			return fmt.Sprintf("%.0f", v)
-		}
-		return fmt.Sprintf("%v", v)
+	case json.Number:
+		return string(v)
 	case nil:
 		return "null"
 	default:

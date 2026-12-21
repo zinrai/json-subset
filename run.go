@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -65,10 +67,20 @@ func loadJSON(filename string) (interface{}, error) {
 		}
 	}
 
-	var result interface{}
-	if err := json.Unmarshal(data, &result); err != nil {
+	return decodeJSON(data)
+}
+
+// UseNumber, not float64: integers above 2^53 would round, so distinct
+// IDs would compare equal.
+func decodeJSON(data []byte) (any, error) {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	var v any
+	if err := dec.Decode(&v); err != nil {
 		return nil, err
 	}
-
-	return result, nil
+	if _, err := dec.Token(); err != io.EOF {
+		return nil, errors.New("unexpected data after the JSON value")
+	}
+	return v, nil
 }

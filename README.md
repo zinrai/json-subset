@@ -36,7 +36,7 @@ $ jq -s '.[0] as $a | .[1] | contains($a)' expected.json actual.json
 true
 ```
 
-json-subset compares strings, numbers, booleans and null by equality.
+json-subset compares strings, booleans and null by equality, and numbers by their exact value: `1`, `1.0` and `1e0` are equal, while `9007199254740993` and `9007199254740992` are not, although they become the same number once converted to a 64-bit float.
 
 You could write complex jq expressions to show differences, but they become hard to maintain:
 

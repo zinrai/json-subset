@@ -1,8 +1,11 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"math/big"
 	"sort"
+	"strings"
 )
 
 func contains(sub, sup any) bool {
@@ -27,6 +30,12 @@ func mismatchesAt(sub, sup any, path string) []string {
 			return []string{path}
 		}
 		return arrayMismatches(s, t, path)
+	}
+	if n, ok := sub.(json.Number); ok {
+		if m, ok := sup.(json.Number); ok && sameNumber(n, m) {
+			return nil
+		}
+		return []string{path}
 	}
 	// == on interfaces, not reflect.DeepEqual: sub is a scalar here, so
 	// the comparison never meets two uncomparable values.
@@ -115,4 +124,39 @@ func sortedKeys(m map[string]any) []string {
 	}
 	sort.Strings(keys)
 	return keys
+}
+
+// Compares the decimal digits and exponent, not big.Rat or big.Float:
+// big.Rat expands 1e1000000000 into a billion digits, and big.Float
+// rounds like float64 does, only later.
+func sameNumber(a, b json.Number) bool {
+	return canonicalNumber(string(a)) == canonicalNumber(string(b))
+}
+
+func canonicalNumber(s string) string {
+	sign := ""
+	if strings.HasPrefix(s, "-") {
+		sign = "-"
+		s = s[1:]
+	}
+
+	exp := new(big.Int)
+	if i := strings.IndexAny(s, "eE"); i >= 0 {
+		exp.SetString(strings.TrimPrefix(s[i+1:], "+"), 10)
+		s = s[:i]
+	}
+
+	digits := s
+	if i := strings.IndexByte(s, '.'); i >= 0 {
+		digits = s[:i] + s[i+1:]
+		exp.Sub(exp, big.NewInt(int64(len(s)-i-1)))
+	}
+
+	digits = strings.TrimLeft(digits, "0")
+	if digits == "" {
+		return "0"
+	}
+	trimmed := strings.TrimRight(digits, "0")
+	exp.Add(exp, big.NewInt(int64(len(digits)-len(trimmed))))
+	return sign + trimmed + "e" + exp.String()
 }
