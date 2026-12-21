@@ -25,6 +25,19 @@ However, it only returns `true` or `false`. When validation fails, you don't kno
 false
 ```
 
+`contains` also matches strings by substring, so a value that differs from the expected one can still pass:
+
+```bash
+$ cat expected.json
+{"name": "ali"}
+$ cat actual.json
+{"name": "alice", "age": 30}
+$ jq -s '.[0] as $a | .[1] | contains($a)' expected.json actual.json
+true
+```
+
+json-subset compares strings, numbers, booleans and null by equality.
+
 You could write complex jq expressions to show differences, but they become hard to maintain:
 
 ```bash
@@ -54,7 +67,7 @@ $ jd -set a.json b.json
 
 But jd doesn't have a **subset** mode. It tells you *everything* that's different, not whether one JSON is contained within another.
 
-### json-subsets Role
+### json-subset's Role
 
 json-subset does one thing: subset checking with clear difference output.
 
@@ -80,6 +93,10 @@ When validation fails, you immediately see what's wrong. The `-` marker shows wh
 | JSON transformation/filtering | jq          |
 | Subset validation with diff   | json-subset |
 
+## Installation
+
+Download a binary for Linux (amd64 or arm64) from the [releases page](https://github.com/zinrai/json-subset/releases).
+
 ## Usage
 
 ```bash
@@ -98,6 +115,12 @@ With curl and process substitution:
 
 ```bash
 $ json-subset expected.json <(curl -s https://api.example.com/config)
+```
+
+Read one of the JSON documents from standard input by passing `-`:
+
+```bash
+$ curl -s https://api.example.com/config | json-subset expected.json -
 ```
 
 With jq preprocessing to remove dynamic fields:
@@ -231,7 +254,7 @@ The `examples/` directory contains sample JSON files for testing:
 Success case: required fields exist in response:
 
 ```bash
-json-subset examples/required.json examples/response.json
+$ json-subset examples/required.json examples/response.json
 ```
 
 Failure case: required field missing:
